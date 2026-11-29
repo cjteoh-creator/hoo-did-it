@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Number · Co-Living Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F6F5;--soft:#E3F4F0;--ink:#13201C;--mute:#55645E;--line:#CBD5D1;--teal:#0E8A76;--mint:#7FD8C8;--coral:#E2853D;--band:#13201C;--card:#fff;
+--sup:#0E8A76;--dem:#2BA6A6;--ops:#C9661C;--own:#6B3207;--good:#0E8A76;--warn:#B7791F;--bad:#C24127;
+--D:'Archivo','Arial Narrow',Arial,sans-serif;--B:'IBM Plex Sans',system-ui,sans-serif;--M:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--B)}
+.tbar{height:8px;display:flex}.tbar i{flex:1;background:#57B5B5}.tbar i+i{background:var(--coral)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+header{padding:26px 0 8px}
+.kick{font:600 13px/1 var(--M);letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+h1{font:800 48px/1 var(--D);font-stretch:75%;letter-spacing:-.01em;margin:0}
+h1 em{font-style:normal;color:var(--coral)}
+.lede{color:var(--mute);font-size:17px;max-width:720px;margin:10px 0 0}
+.ins{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:20px 0 4px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.ins .card{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.two .card{margin:0}
+@media(max-width:700px){.ins,.two{grid-template-columns:1fr}h1{font-size:38px}}
+.sec{font:600 13px/1 var(--M);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.sec:after{content:"";flex:1;height:1.5px;background:var(--line)}
+.note{display:inline-block;background:#FFF3E8;color:#6B3207;border-radius:12px;padding:9px 14px;font-size:14px;margin-top:14px}
+.reset{margin-top:12px}
+.chk{display:none;background:#FFF3E8;color:#6B3207;border-radius:10px;padding:7px 10px;font-size:12.5px;margin:2px 0 6px}
+.chk.on{display:block}
+.bd{margin:0 0 6px;font-size:13px}
+.bd summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:12.5px;padding:2px 0 6px}
+.bdr{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;padding:4px 0 4px 10px;border-left:2px solid var(--soft)}
+.bdr span i{display:block;font-style:normal;font-size:11.5px;color:var(--mute)}
+.bdr .inp input{font-size:14px;padding:5px 6px}
+.bdt{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:6px 0 4px;font-size:13px}
+.bdt b{font:800 18px var(--D);font-stretch:78%}
+.use{font:600 12px var(--B);background:var(--teal);color:#fff;border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:16px}
+.card h2{font:800 22px/1.1 var(--D);font-stretch:78%;margin:0 0 4px}
+.card .hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.step{font:600 12px var(--M);letter-spacing:.14em;color:var(--coral);text-transform:uppercase}
+.row{display:grid;grid-template-columns:1fr 128px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #EEF2F0}
+.row:first-of-type{border-top:0}
+.row b{font:800 22px var(--D);font-stretch:78%;text-align:right}
+.row label{font-size:14.5px;font-weight:500}
+.row label i{display:block;font-style:normal;font-size:12px;color:var(--mute);font-weight:400}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.inp:focus-within{border-color:var(--teal)}
+.inp input{width:100%;border:0;outline:0;font:700 17px var(--B);padding:8px 9px;text-align:right;color:var(--ink);background:transparent}
+.inp em{font-style:normal;font:600 12px var(--M);color:var(--mute);padding:0 8px;align-self:stretch;display:flex;align-items:center;background:#F6F8F7}
+.reset{font:600 13px var(--B);background:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--mute)}
+.reset:hover{border-color:var(--teal);color:var(--teal)}
+/* hero */
+.hero{background:var(--band);color:#E6EEEA;border-radius:22px;padding:24px 26px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-bottom:16px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+.hero .lbl{font:600 12px var(--M);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.hero .big{font:800 96px/.95 var(--D);font-stretch:75%;color:var(--coral);margin:6px 0 4px}
+.hero .big small{font-size:28px;color:#E6EEEA;margin-left:6px}
+.hero p{margin:0;color:#B9CBC4;font-size:15px}
+.gapbar{height:16px;border-radius:999px;background:#2A3934;overflow:hidden;margin:14px 0 6px;position:relative}
+.gapbar b{display:block;height:100%;background:var(--mint);border-radius:999px;transition:width .4s}
+.gaplbl{display:flex;justify-content:space-between;font:600 12px var(--M);color:#9FB3AC}
+.hstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hs{background:#1D2A26;border-radius:14px;padding:12px 14px}
+.hs .v{font:800 34px/1 var(--D);font-stretch:78%;color:#fff}
+.hs .k{font-size:12.5px;color:#9FB3AC;margin-top:4px}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 16px}
+.tile .k{font:600 11.5px var(--M);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.tile .v{font:800 42px/1 var(--D);font-stretch:76%;margin:6px 0 2px}
+.tile .s{font-size:12.5px;color:var(--mute)}
+.tile.o .v{color:var(--coral)}.tile.t .v{color:var(--teal)}
+/* funnel */
+.fun{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.fr{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center}
+.fr span{font-size:14px;font-weight:600}
+.fb{height:30px;border-radius:9px;background:var(--dem);display:flex;align-items:center;padding:0 10px;color:#fff;font:700 15px var(--B);min-width:44px;transition:width .4s}
+.fb.o{background:var(--coral)}
+.fr small{font:600 12px var(--M);color:var(--mute);text-align:right}
+.tabs{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;font:600 13px var(--B);padding:7px 14px;border-radius:999px;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:var(--ink);color:#fff}
+/* GPS */
+.gps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.gps{grid-template-columns:1fr}}
+.wh{border:1.5px solid var(--line);border-top:8px solid var(--c);border-radius:18px;padding:12px 14px;background:#fff}
+.wh h3{font:800 24px/1 var(--D);font-stretch:76%;color:var(--c);margin:0}
+.wh .jb{font-size:12.5px;color:var(--mute);margin:2px 0 6px}
+.g{display:grid;grid-template-columns:1fr 78px 96px 22px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #EEF2F0;font-size:13.5px}
+.g .tg{font:700 13px var(--M);color:var(--ink);text-align:right}
+.g .inp input{font-size:14px;padding:5px 6px}
+.g .inp em{padding:0 5px;font-size:11px}
+.g .auto{font:700 14px var(--B);text-align:right;padding-right:4px}
+.dot{width:14px;height:14px;border-radius:50%;justify-self:center}
+.dot.ok{background:var(--good)}.dot.mid{background:var(--warn)}.dot.no{background:var(--bad)}.dot.q{background:#fff;border:2px dashed var(--mute)}
+.ns{background:var(--band);color:#E6EEEA;border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:12px}
+.ns small{font:600 11.5px var(--M);letter-spacing:.14em;color:var(--coral)}
+.ns b{display:block;font:800 40px/1 var(--D);font-stretch:76%;color:#fff;margin:4px 0}
+.ns p{margin:0;font-size:13px;color:#B9CBC4}
+.ns .tgt{text-align:right;font:600 12px var(--M);color:#9FB3AC}.ns .tgt b{font-size:26px;color:var(--mint)}
+.qm{display:inline-flex;gap:8px;align-items:center;background:#FFF3E8;color:#6B3207;border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600;margin-top:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.lev{margin:0;padding-left:18px;font-size:14.5px}.lev li{margin:6px 0}
+.warnbox{background:#FDECEB;color:#7A1F1F;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:16px;display:none}
+footer{font-size:12.5px;color:var(--mute);padding:0 0 30px;text-align:center}
+.cp{font:600 13px var(--B);background:var(--ink);color:#fff;border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+/* today vs number */
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th{font:600 12px var(--M);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:right;padding:6px 10px}
+.cmp th:first-child{text-align:left;width:46%}
+.cmp th.y{color:var(--coral)}
+.cmp td{padding:9px 10px;border-top:1px solid #EEF2F0;text-align:right;font:700 18px var(--B)}
+.cmp td:first-child{text-align:left;font:500 14.5px var(--B)}
+.cmp td:first-child i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.cmp td.y{color:var(--coral)}
+.cmp tr.hl td{background:var(--soft)}
+.cmp tr.hl td:first-child{border-radius:10px 0 0 10px}.cmp tr.hl td:last-child{border-radius:0 10px 10px 0}
+.goalband{background:var(--band);color:#E6EEEA;border-radius:16px;padding:14px 18px;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.goalband small{display:block;font:600 11.5px var(--M);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.goalband b{font:800 34px/1.05 var(--D);font-stretch:76%;color:#fff}
+.goalband .o b{color:var(--coral)}
+.hero{margin-bottom:0}
+@media(max-width:640px){
+.wrap{padding:0 12px}
+.card{padding:16px 14px}
+.cmp{font-size:13px}
+.cmp th{padding:6px 4px;font-size:10.5px}
+.cmp td{padding:8px 4px;font-size:15px}
+.cmp td:first-child{font-size:13.5px}
+.cmp td:first-child i{font-size:11px}
+.cmp th:first-child{width:auto}
+.goalband{gap:10px;padding:12px 14px;display:grid;grid-template-columns:1.4fr 1fr 1fr}
+.goalband b{font-size:22px}
+.goalband small{font-size:9.5px;letter-spacing:.08em}
+.hero{padding:20px 16px}
+.hero .big{font-size:80px}
+.g{grid-template-columns:1fr 64px 86px 18px;gap:6px;font-size:13px}
+.inp input,.g .inp input,.bdr .inp input{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="tbar"><i></i><i></i></div>
+<div class="wrap">
+<header>
+  <div class="kick">BeLive × Sublet Doctor · Sublet CEO Day · take-home</div>
+  <h1>Your number is a <em>room count</em>.</h1>
+  <p class="lede">Put in the profit you want each month and how your rooms run today. See how many rooms that takes, how many tenants and leads it needs every month, and which of your numbers are off the GPS.</p>
+  <p class="note"><b>This is your own business, on your own numbers.</b> It shows where you are today. It is not an offer from BeLive and not a promise of income.</p>
+</header>
+
+<div id="nojs" style="background:#FDECEB;color:#7A1F1F;border-radius:14px;padding:12px 14px;font-size:14.5px;margin-top:14px"><b>Results won't show in this viewer.</b> It has opened the page as a preview, which blocks the calculator. Open it in Chrome or Safari instead, or use the link: <b>cjteoh-creator.github.io/hoo-did-it/your-number/</b></div>
+<div class="sec">1 · Your numbers</div>
+<div class="ins">
+ <div class="stack">
+  <div class="card">
+    <div class="step">Step 1</div><h2>Your number</h2>
+    <p class="hint">What you want this business to put in your pocket every month.</p>
+    <div class="row"><label>Monthly profit you want<i>What you keep after all costs. Not rent collected.</i></label><div class="inp"><em>RM</em><input id="goal" type="number" inputmode="decimal" min="0" step="500" value="15000"></div></div>
+    <div class="row"><label>Rooms you run today</label><div class="inp"><input id="roomsNow" type="number" inputmode="decimal" min="0" value="20"></div></div>
+    <div class="row"><label>Rooms you add a month<i>Your real pace so far</i></label><div class="inp"><input id="pace" type="number" inputmode="decimal" min="0" step="0.5" value="2"></div></div>
+  </div>
+  <div class="card">
+    <div class="step">Step 2</div><h2>Your current tenants</h2>
+    <p class="hint">Today's numbers, as they are.</p>
+    <div class="row"><label>Current occupancy<i>% of your rooms with a tenant</i></label><div class="inp"><input id="occ" type="number" inputmode="decimal" min="0" max="100" value="84"><em>%</em></div></div>
+    <div class="row"><label>Current average stay<i>Months per tenancy</i></label><div class="inp"><input id="stay" type="number" inputmode="decimal" min="1" value="6"><em>mths</em></div></div>
+    <div class="row"><label>Current renewal rate<i>Of tenancies ending, % who stay on</i></label><div class="inp"><input id="renew" type="number" inputmode="decimal" min="0" max="100" value="45"><em>%</em></div></div>
+  </div>
+ </div>
+  <div class="card">
+    <div class="step">Step 3</div><h2>Your current costs &amp; sales</h2>
+    <p class="hint">Be honest. A cost set too low gives you a number you can't reach.</p>
+    <div class="row"><label>Average rent per room<i>Across all your rooms, not your best one</i></label><div class="inp"><em>RM</em><input id="rent" type="number" inputmode="decimal" min="0" step="10" value="800"></div></div>
+    <div class="chk" id="c_rent"></div>
+    <div class="row"><label>Cost per room a month<i>Everything, paid even when the room is empty</i></label><div class="inp"><em>RM</em><input id="cost" type="number" inputmode="decimal" min="0" step="10" value="550"></div></div>
+    <details class="bd" id="bdCost"><summary>Not sure? Add it up</summary>
+      <div class="bdr"><span>Rent to owner, per room</span><div class="inp"><em>RM</em><input data-b="cost" type="number" inputmode="decimal" min="0" value="400"></div></div>
+      <div class="bdr"><span>Electricity &amp; water</span><div class="inp"><em>RM</em><input data-b="cost" type="number" inputmode="decimal" min="0" value="60"></div></div>
+      <div class="bdr"><span>Internet</span><div class="inp"><em>RM</em><input data-b="cost" type="number" inputmode="decimal" min="0" value="15"></div></div>
+      <div class="bdr"><span>Cleaning</span><div class="inp"><em>RM</em><input data-b="cost" type="number" inputmode="decimal" min="0" value="25"></div></div>
+      <div class="bdr"><span>Repairs &amp; maintenance</span><div class="inp"><em>RM</em><input data-b="cost" type="number" inputmode="decimal" min="0" value="25"></div></div>
+      <div class="bdr"><span>Furniture &amp; reno payback<i>Setup cost ÷ months you'll run it</i></span><div class="inp"><em>RM</em><input data-b="cost" type="number" inputmode="decimal" min="0" value="25"></div></div>
+      <div class="bdt">Total <b id="bdCostT">RM550</b> <button type="button" class="use" data-use="cost">Use this</button></div>
+    </details>
+    <div class="chk" id="c_cost"></div>
+    <div class="row"><label>Cost to win a tenant<i>Agent commission + ads, per new tenant</i></label><div class="inp"><em>RM</em><input id="cpt" type="number" inputmode="decimal" min="0" step="10" value="600"></div></div>
+    <details class="bd" id="bdCpt"><summary>Not sure? Add it up</summary>
+      <div class="bdr"><span>Agent commission</span><div class="inp"><em>RM</em><input data-b="cpt" type="number" inputmode="decimal" min="0" value="400"></div></div>
+      <div class="bdr"><span>Ads ÷ tenants won<i>Last month's ad spend ÷ tenants it brought</i></span><div class="inp"><em>RM</em><input data-b="cpt" type="number" inputmode="decimal" min="0" value="200"></div></div>
+      <div class="bdt">Total <b id="bdCptT">RM600</b> <button type="button" class="use" data-use="cpt">Use this</button></div>
+    </details>
+    <div class="chk" id="c_cpt"></div>
+    <div class="row"><label>Renovation per unit<i>Everything to make one unit (4 rooms) ready: reno, furniture, fittings</i></label><div class="inp"><em>RM</em><input id="reno" type="number" inputmode="decimal" min="0" step="1000" value="20000"></div></div>
+    <div class="chk" id="c_reno"></div>
+    <div class="row"><label>Lead to booking<i>Of every enquiry, % who book. GPS: above 5%. Don't track it? Use 5%.</i></label><div class="inp"><input id="l2b" type="number" inputmode="decimal" min="0.1" max="100" step="0.5" value="5"><em>%</em></div></div>
+    <div class="chk" id="c_l2b"></div>
+    <div class="row"><label>Booking to move-in<i>Of every booking, % who move in. GPS: 95% or more. Don't track it? Use 95%.</i></label><div class="inp"><input id="b2m" type="number" inputmode="decimal" min="1" max="100" value="95"><em>%</em></div></div>
+    <div class="chk" id="c_b2m"></div>
+  </div>
+</div>
+<button class="reset" id="reset">Reset to the example</button>
+
+<div class="sec">2 · Where you stand</div>
+<div class="warnbox" id="warn"></div>
+<div class="hero">
+  <div>
+    <div class="lbl">Rooms your number needs</div>
+    <div class="big" id="need">–</div>
+    <p id="needS">–</p>
+    <div class="gapbar"><b id="gapb" style="width:0"></b></div>
+    <div class="gaplbl"><span id="gl1">today</span><span id="gl2">your number</span></div>
+  </div>
+  <div class="hstats">
+    <div class="hs"><div class="v" id="hToday">–</div><div class="k">your rooms make today, a month</div></div>
+    <div class="hs"><div class="v" id="hNet">–</div><div class="k">you keep per room a month, at your occupancy</div></div>
+    <div class="hs"><div class="v" id="hGap">–</div><div class="k">rooms to add</div></div>
+    <div class="hs"><div class="v" id="hPace" style="color:var(--coral)">–</div><div class="k" id="hPaceS">to get there, at your pace</div></div>
+    <div class="hs" style="grid-column:1/-1"><div class="v" id="hInv" style="color:var(--mint)">–</div><div class="k" id="hInvS">renovation investment to get there</div></div>
+  </div>
+</div>
+
+<div class="sec">3 · Every month: today vs your number</div>
+<div class="card">
+  <p class="hint" style="font-size:14px">Every month some tenants leave. Each room they leave needs a new tenant, and each new tenant takes <b id="lpt">21</b> leads at your conversion rates. The more rooms you run, the more you need, every month.</p>
+  <table class="cmp">
+    <thead><tr><th></th><th>Today</th><th class="y">At your number</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table>
+</div>
+
+<div class="sec">4 · Your GPS</div>
+<div class="card">
+  <div class="goalband">
+    <div class="o"><small>Your number / month</small><b id="gbGoal">–</b></div>
+    <div><small>Rooms it needs</small><b id="gbRooms">–</b></div>
+    <div><small>You have today</small><b id="gbNow">–</b></div>
+  </div>
+  <p class="hint">These 12 numbers decide how fast you get there. Fill in <b>your current number</b> where you know it; leave it blank where you don't. A blank is a question mark. Occupancy and renewal come from Step 2.</p>
+  <div class="gps" id="gps"></div>
+  <div class="legend"><span><i class="dot ok"></i>On the GPS</span><span><i class="dot mid"></i>Close</span><span><i class="dot no"></i>Off the GPS</span><span><i class="dot q"></i>You don't know yet</span></div>
+  <div class="qm" id="qm"></div>
+</div>
+
+<div class="two" style="margin-bottom:24px">
+  <div class="card">
+    <h2>What moves the needle</h2>
+    <ul class="lev" id="lev"></ul>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+    <div><h2>Bring this to your 1-on-1</h2><p class="hint" style="margin:0">Copies a short summary of your numbers to paste into WhatsApp or notes.</p></div>
+    <div><button class="cp" id="copy">Copy my summary</button></div>
+  </div>
+</div>
+</div>
+<footer>Your numbers, your goal. Illustrative only, not a promise of income. GPS targets are BeLive's own operating benchmarks.</footer>
+
+<script>
+
+const $=id=>document.getElementById(id);
+const IN=['goal','roomsNow','pace','occ','stay','renew','rent','cost','cpt','l2b','b2m','reno'];
+const RPU=4;
+const DEF={goal:15000,roomsNow:20,pace:2,occ:84,stay:6,renew:45,rent:800,cost:550,cpt:600,l2b:5,b2m:95,reno:20000};
+const GPS=[
+ {w:'Supply',c:'var(--sup)',j:'gives the room',r:[
+  {id:'g_otd',n:'On-time delivery',t:'100%',u:'%',hi:true,tv:100},
+  {id:'g_h2l',n:'Handover to live',t:'≤ 3 days',u:'days',hi:false,tv:3},
+  {id:'g_h2o',n:'Handover to occupied',t:'< 30 days',u:'days',hi:false,tv:30,strict:true}]},
+ {w:'Demand',c:'var(--dem)',j:'fills the room',r:[
+  {id:'l2b',n:'Lead to booking',t:'> 5%',u:'%',hi:true,tv:5,strict:true,auto:true},
+  {id:'b2m',n:'Booking to move-in',t:'≥ 95%',u:'%',hi:true,tv:95,auto:true},
+  {id:'cpt',n:'Cost to win a tenant',t:'≤ RM480',u:'RM',hi:false,tv:480,auto:true}]},
+ {w:'Ops',c:'var(--ops)',j:'keeps the tenant',r:[
+  {id:'g_col',n:'Collection, 0 overstay',t:'100%',u:'%',hi:true,tv:100},
+  {id:'renew',n:'Renewal rate',t:'≥ 65%',u:'%',hi:true,tv:65,auto:true},
+  {id:'g_sat',n:'Tenant satisfaction',t:'≥ 4.2',u:'/5',hi:true,tv:4.2}]},
+ {w:'Owner',c:'var(--own)',j:'keeps the owner',r:[
+  {id:'g_churn',n:'Owner churn',t:'< 5%',u:'%',hi:false,tv:5,strict:true},
+  {id:'occ',n:'Occupancy rate',t:'≥ 95%',u:'%',hi:true,tv:95,auto:true},
+  {id:'g_roi',n:'Owner ROI',t:'> 7%',u:'%',hi:true,tv:7,strict:true}]}
+];
+const MAN=['g_otd','g_h2l','g_h2o','g_col','g_sat','g_churn','g_roi'];
+const RM=n=>(n<0?'-':'')+'RM'+Math.abs(Math.round(n)).toLocaleString('en-MY');
+const f1=n=>(Math.round(n*10)/10).toLocaleString('en-MY');
+const up=n=>Math.ceil(n-1e-9);
+const v=id=>{const e=$(id);if(!e)return NaN;return e.value===''?NaN:parseFloat(e.value)};
+const vv=id=>{const x=v(id);return isNaN(x)?0:x};
+
+// build GPS UI
+$('gps').innerHTML=GPS.map(w=>`<div class="wh" style="--c:${w.c}"><h3>${w.w}</h3><div class="jb">${w.j}</div><div class="g" style="font:600 10.5px var(--M);letter-spacing:.08em;color:var(--mute);text-transform:uppercase;border:0;padding-top:0"><span></span><span style="text-align:right">GPS</span><span style="text-align:right">Yours today</span><span></span></div>`+
+ w.r.map(r=>`<div class="g"><span>${r.n}</span><span class="tg">${r.t}</span>`+
+  (r.auto?`<span class="auto" id="a_${r.id}"></span>`:`<div class="inp"><input id="${r.id}" type="number" inputmode="decimal" inputmode="decimal" step="any" placeholder="?"><em>${r.u}</em></div>`)+
+  `<i class="dot" id="d_${r.id}"></i></div>`).join('')+`</div>`).join('');
+
+function load(){try{const s=JSON.parse(localStorage.getItem('ynum3')||'null');if(s){[...IN,...MAN].forEach(k=>{if(s[k]!==undefined&&$(k))$(k).value=s[k]});}}catch(e){}}
+function save(){try{const s={};[...IN,...MAN].forEach(k=>s[k]=$(k).value);localStorage.setItem('ynum3',JSON.stringify(s))}catch(e){}}
+
+function judge(r,x){
+  if(isNaN(x))return 'q';
+  const ok=r.hi?(r.strict?x>r.tv:x>=r.tv):(r.strict?x<r.tv:x<=r.tv);
+  if(ok)return 'ok';
+  const gap=Math.abs(x-r.tv)/Math.max(Math.abs(r.tv),1e-9);
+  return gap<=0.15?'mid':'no';
+}
+
+function calc(){
+  const goal=vv('goal'),now=vv('roomsNow'),paceIn=Math.max(vv('pace'),0);
+  const rent=vv('rent'),cost=vv('cost'),rpu=RPU,occ=Math.min(vv('occ'),100)/100;
+  const stay=Math.max(vv('stay'),1),ren=Math.min(vv('renew'),100)/100;
+  const l2b=Math.max(vv('l2b'),0.1)/100,b2m=Math.max(vv('b2m'),1)/100,cpt=vv('cpt');
+  // reality checks
+  const ck=(id,msg)=>{const e=$('c_'+id);e.innerHTML=msg||'';e.classList.toggle('on',!!msg)};
+  ck('rent',rent>0&&rent<300?'Check: is this the average across all your rooms, after discounts?':'');
+  ck('cost',rent>0&&cost<rent*0.6?`Looks low: only ${Math.round(cost/rent*100)}% of rent. Most rooms cost about 65–75% of rent once you count rent to owner, bills, internet, cleaning, repairs and furniture payback. Open "Add it up" to check.`:'');
+  ck('cpt',cpt<rent*0.5?`Looks low. One agent commission is often half a month's rent or more. If you find tenants yourself, still count your ad spend and the free rooms or discounts you give.`:'');
+  ck('l2b',vv('l2b')>10?'Unusually high. Count every enquiry, including people who asked once and went quiet.':'');
+  ck('b2m',vv('b2m')>=100?'100% is rare. Some bookings always cancel or don\'t show up.':'');
+  $('lpt').textContent=Math.round(1/(l2b*b2m));
+  const net=rent*occ-cost;                 // kept per room per month
+  const w=$('warn');
+  if(net<=0){w.style.display='block';w.innerHTML='<b>At these numbers, every room loses money.</b> Rent × occupancy has to be higher than cost per room before more rooms help. Fix price, cost or occupancy first.';}
+  else w.style.display='none';
+
+  const need=net>0?up(goal/net):NaN;
+  const gap=isNaN(need)?NaN:Math.max(0,need-now);
+  const months=(isNaN(gap)||paceIn<=0)?NaN:(gap===0?0:gap/paceIn);
+  const pace=gap===0?0:paceIn;
+
+  // tenancy flow helpers
+  const outs=rooms=>{const o=rooms*occ, end=o/stay; return {end,ren:end*ren,out:end*(1-ren)}};
+  const fNow=outs(now), fTgt=isNaN(need)?outs(now):outs(need);
+  const toLeads=ins=>{const bk=ins/b2m;return {bk,leads:bk/l2b}};
+  const L=toLeads(fTgt.out);
+  const still=toLeads(fNow.out).leads;
+
+  const reno=vv('reno');
+  ck('reno',reno>0&&reno<rpu*2000?'Looks low for 4 rooms. Count every bed, mattress, wardrobe, aircon, lock, paint and the repairs you did before move-in.':'');
+  const uAdd=isNaN(gap)?NaN:Math.ceil(gap/rpu);
+  $('hInv').textContent=isNaN(uAdd)?'–':RM(uAdd*reno);
+  $('hInvS').textContent=isNaN(uAdd)?'':`renovation investment to get there: ${uAdd} more units × ${RM(reno)}`;
+  const fmtT=m=>m<12?f1(m)+' mths':f1(m/12)+' yrs';
+  // hero
+  $('need').innerHTML=isNaN(need)?'–':need.toLocaleString('en-MY')+'<small>rooms</small>';
+  $('needS').textContent=isNaN(need)?'Fix your profit per room first.':`to keep ${RM(goal)} a month, at ${RM(net)} per room. About ${up(need/rpu)} units of ${rpu} rooms, collecting about ${RM(need*rent*occ)} rent a month.`;
+  $('hGap').textContent=isNaN(gap)?'–':gap.toLocaleString('en-MY');
+  $('hPace').textContent=isNaN(need)?'–':gap===0?'Done':isNaN(months)?'Never':fmtT(months);
+  $('hPaceS').textContent=isNaN(need)?'':gap===0?'you already have the rooms':isNaN(months)?'at 0 rooms added a month':`to get there, adding ${f1(paceIn)} rooms a month`;
+  $('hNet').textContent=RM(net);
+  $('hToday').textContent=RM(now*net);
+  const pct=isNaN(need)||need===0?0:Math.min(100,now/need*100);
+  $('gapb').style.width=pct+'%';
+  $('gl1').textContent=`today ${now}`;$('gl2').textContent=isNaN(need)?'':`need ${need}`;
+
+  // today vs your number
+  const T=toLeads(fNow.out), N=L, nr=isNaN(need)?NaN:need;
+  const cell=x=>isNaN(x)?'–':x;
+  const rowsC=[
+    ['Rooms','',now,cell(nr),''],
+    ['Profit a month','what you keep',RM(now*net),isNaN(nr)?'–':RM(nr*net),''],
+    ['Renovation invested',`${RM(reno)} per unit of ${rpu} rooms`,RM(Math.ceil(now/rpu)*reno),isNaN(nr)?'–':RM(Math.ceil(nr/rpu)*reno),''],
+    ['Tenancies ending','tenants reach the end of their stay',f1(fNow.end),f1(fTgt.end),''],
+    ['Renew','stay on',f1(fNow.ren),f1(fTgt.ren),''],
+    ['New tenants needed','to fill the rooms left empty',f1(fNow.out),f1(fTgt.out),'hl'],
+    ['Leads needed',`enquiries, at ${Math.round(1/(l2b*b2m))} per new tenant`,Math.round(T.leads),Math.round(N.leads),'hl'],
+    ['Leads a day','',f1(T.leads/30),f1(N.leads/30),''],
+    ['Marketing budget',`${RM(cpt)} per new tenant · not taken off profit above`,RM(fNow.out*cpt),RM(fTgt.out*cpt),'']
+  ];
+  $('cmp').innerHTML=rowsC.map(r=>`<tr class="${r[4]}"><td>${r[0]}${r[1]?'<i>'+r[1]+'</i>':''}</td><td>${r[2]}</td><td class="y">${r[3]}</td></tr>`).join('');
+
+  // GPS goal band
+  $('gbGoal').textContent=RM(goal);
+  $('gbRooms').textContent=isNaN(need)?'–':need+' rooms';
+  $('gbNow').textContent=now+' rooms';
+
+  // GPS dots
+  let q=0,ok=0;
+  GPS.forEach(w=>w.r.forEach(r=>{
+    let x=v(r.id);
+    if(r.auto){$('a_'+r.id).textContent=isNaN(x)?'?':(r.u==='RM'?RM(x):f1(x)+(r.u==='%'?'%':''));}
+    const j=judge(r,x);$('d_'+r.id).className='dot '+j;if(j==='q')q++;if(j==='ok')ok++;
+  }));
+  $('qm').textContent=q?`You have ${q} question mark${q>1?'s':''} on your GPS. That's where to start.`:`No question marks. ${ok} of 12 numbers on the GPS.`;
+
+  // levers
+  const lev=[];
+  if(net>0){
+    const occ95=rent*Math.max(occ,0.95)-cost;
+    if(occ<0.95&&occ95>0)lev.push(`<b>Occupancy to 95%</b>: you keep ${RM(occ95)} a room, so your number needs <b>${up(goal/occ95)} rooms</b> instead of ${need}. Same profit, fewer rooms.`);
+    if(ren<0.65){const f65=fNow.end*(1-0.65);lev.push(`<b>Renewal to 65%</b>: fewer tenants leave, so today you'd need <b>${Math.round(toLeads(f65).leads)}</b> leads a month instead of ${Math.round(still)}.`);}
+    if(gap>0){const p2=paceIn*2;if(p2>0)lev.push(`<b>Double your pace</b> to ${f1(p2)} rooms a month: you reach it in <b>${fmtT(gap/p2)}</b>${isNaN(months)?'':' instead of '+fmtT(months)}.`);}
+  }
+  if(!lev.length)lev.push('Your numbers already sit on the GPS. The lever left is adding rooms.');
+  $('lev').innerHTML=lev.map(x=>`<li>${x}</li>`).join('');
+
+  window._sum=`MY NUMBER\nProfit I want: ${RM(goal)}/month\nRooms today: ${now} → rooms needed: ${isNaN(need)?'-':need} (add ${isNaN(gap)?'-':gap}; at ${f1(paceIn)} rooms/month: ${isNaN(need)?'-':gap===0?'done':isNaN(months)?'never':fmtT(months)})\nRent ${RM(rent)} · cost ${RM(cost)} per room · I keep ${RM(net)}/room/month\nRenovation per unit: ${RM(reno)} · investment to get there: ${isNaN(uAdd)?'-':RM(uAdd*reno)}\nCost to win a tenant: ${RM(cpt)} · lead to booking ${f1(l2b*100)}% · booking to move-in ${f1(b2m*100)}%\nEvery month today: ${f1(fNow.out)} new tenants · ${Math.round(still)} leads\nEvery month at my number: ${f1(fTgt.out)} new tenants · ${Math.round(L.leads)} leads\nGPS: ${ok}/12 on target, ${q} question marks`;
+  save();
+}
+
+[...IN,...MAN].forEach(k=>$(k).addEventListener('input',calc));
+const bsum=k=>[...document.querySelectorAll(`[data-b="${k}"]`)].reduce((t,e)=>t+(parseFloat(e.value)||0),0);
+const bup=()=>{$('bdCostT').textContent=RM(bsum('cost'));$('bdCptT').textContent=RM(bsum('cpt'))};
+document.querySelectorAll('[data-b]').forEach(e=>e.addEventListener('input',bup));
+document.querySelectorAll('.use').forEach(b=>b.onclick=()=>{const k=b.dataset.use;$(k).value=bsum(k);calc()});
+$('reset').onclick=()=>{IN.forEach(k=>$(k).value=DEF[k]);MAN.forEach(k=>$(k).value='');calc()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(window._sum);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy my summary',1800)}catch(e){$('copy').textContent='Copy blocked: select the text instead';}};
+try{$('nojs').style.display='none'}catch(e){}
+load();calc();
+</script>
+</body>
+</html>
