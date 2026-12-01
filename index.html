@@ -323,6 +323,27 @@ header{padding-top:calc(16px + env(safe-area-inset-top))}
 .act:last-child{border-bottom:0}
 .act .at{font-family:'Lilita One';font-size:12px;color:var(--muted);width:56px}
 .act .atx{flex:1;font-weight:600}
+
+.advbanner{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 14px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);background:linear-gradient(135deg,#1f9a45,#3ddc6a);color:#fff;cursor:pointer;text-align:left}
+.advbanner b{font-family:'Lilita One';font-size:22px;font-weight:400;display:block;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.advbanner span{font-weight:700;font-size:14px}
+.advbanner.ready{background:linear-gradient(135deg,#c22f2f,#ff5a5a);animation:pulse 1.4s infinite}
+.advhead{text-align:center;margin:10px 0}
+.advhead .H{font-size:30px;color:var(--gold);-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}
+.advhead p{color:#fff;font-weight:700;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.advgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#1f9a45;border:3px solid var(--ink);border-radius:18px;padding:10px;box-shadow:0 6px 0 var(--ink)}
+.door{aspect-ratio:1;border:3px solid var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .3s}
+.door.c0{background:#ff5a5a}.door.c1{background:#ffcc2e}.door.c2{background:#2fa8ff}.door.c3{background:#8b5cff}
+.door .dn{font-family:'Lilita One';font-size:24px;color:#fff;-webkit-text-stroke:1.5px var(--ink)}
+.door.big .dn{font-size:30px}
+.door i{position:absolute;bottom:1px;right:3px;font-style:normal;font-size:11px}
+.door.lock{filter:saturate(.35) brightness(.85)}
+.door.today{animation:doorglow 1.2s ease-in-out infinite;z-index:1}
+@keyframes doorglow{0%,100%{transform:scale(1) rotate(0);box-shadow:0 4px 0 var(--ink),0 0 0 0 #fff}50%{transform:scale(1.08) rotate(-3deg);box-shadow:0 4px 0 var(--ink),0 0 18px 6px #fff8}}
+.door.open{background:#fff7e0;filter:none}
+.advpc{padding:12px;margin:8px 0 14px;background:linear-gradient(135deg,#e6ffe9,#fff3c4)}
+.dnum{font-family:'Lilita One';font-size:26px;background:#ff5a5a;color:#fff;border:3px solid var(--ink);border-radius:10px;padding:2px 8px}
+.advnow{outline:4px solid var(--gold)}
 </style>
 </head>
 <body>
@@ -543,7 +564,7 @@ function defaultData(cfg){
   live:[{id:uid(),from:pr[0],to:'both',kind:'sticker',st:'love',t:'',ts:Date.now(),seen:[]}]
  };
 }
-const SHARED=['log','kidCodes','flags','v','day','created','kids','parents','pins','seenTut','team','throne','shirt','missions','rewards','ideas','suggestions','redeems','live'];
+const SHARED=['advent','log','kidCodes','flags','v','day','created','kids','parents','pins','seenTut','team','throne','shirt','missions','rewards','ideas','suggestions','redeems','live'];
 
 /* ---------- state ---------- */
 const S={user:null,tab:null,pin:'',chartMode:'week',chartMetric:'f',avTab:'xmas',giftCur:'f',giftAmt:5,planTab:'habits',planKid:null,post:{ic:'broom',type:'duo',price:5,runs:1},liveTo:'both',liveReason:null,liveGift:0,editing:null,_shown:new Set(),_queue:[],ready:false,fid:null};
@@ -721,7 +742,7 @@ async function joinFamily(){
  if(c.length!==12){$('jcode').classList.add('shake');beep(SND.no);toast('Code has 12 letters/numbers');return}
  toast('Checking…');
  try{const d=await DB.get(c);if(!d){beep(SND.no);toast('❌ Family not found. Check the code');return}
-  S.fid=c;LS.set('hoo_fid',c);unpack(d);DB.listen(c,onRemote);beep(SND.win);render();toast('🎉 Joined the Hoo family!');xmasGift()}
+  S.fid=c;LS.set('hoo_fid',c);unpack(d);DB.listen(c,onRemote);beep(SND.win);render();toast('🎉 Joined the Hoo family!');xmasGift();ensureAdvent()}
  catch(e){console.error(e);toast('⚠️ Could not connect. Check internet')}
 }
 function createFamily(){S.wiz={parents:[{name:'Mama'},{name:'Papa'}],kids:[{name:'',age:8,body:'blue'}]};render()}
@@ -744,7 +765,7 @@ async function finishWizard(){
  if(!w.parents.length){beep(SND.no);toast('Add at least one grown-up name');return}
  if(!w.kids.length){beep(SND.no);toast('Add at least one kid name');return}
  const c=genCode();
- try{const d=defaultData(w);S.wiz=null;d.day=todayStr();await DB.create(c,d);S.fid=c;LS.set('hoo_fid',c);unpack(d);DB.listen(c,onRemote);render();showCode(true);xmasGift()}
+ try{const d=defaultData(w);S.wiz=null;d.day=todayStr();await DB.create(c,d);S.fid=c;LS.set('hoo_fid',c);unpack(d);DB.listen(c,onRemote);render();showCode(true);xmasGift();ensureAdvent()}
  catch(e){console.error(e);toast('⚠️ Could not create. Check internet / Firebase rules')}
 }
 function showCode(first){
@@ -775,7 +796,7 @@ function logout(){S.user=null;LS.set('hoo_user',null);render()}
 function kidView(){
  const k=S.kids[S.user],L=level(k.xp);
  const tabs=[['today',I('sun',34),'Today'],['quests',I('board',34),'Missions'],['live',I('live',34),'Live'],['shop',I('gift',34),'Shop'],['me',AV(S.user,36),'Me']];
- const VW={today:kidToday,quests:kidMissions,live:liveView,shop:kidShop,me:kidMe};if(!VW[S.tab])S.tab='today';const body=VW[S.tab](k);
+ const VW={today:kidToday,quests:kidMissions,live:liveView,shop:kidShop,me:kidMe,advent:kidAdvent};if(!VW[S.tab])S.tab='today';const body=VW[S.tab](k);
  return `<header>
  <div class="blk top"><div class="bounce">${AV(S.user,76)}</div><div class="nm"><div class="H">Hi ${k.name}!</div><span class="badge">Lv ${L.n} · ${L.name}</span>${S.user===captain()?` <span class="badge" style="background:var(--gold);color:var(--ink)">${I('compass',16)} Captain</span>`:''}</div><div class="hbtns"><button class="sw help" onclick="showTut('kid')">?</button><button class="sw" onclick="logout()">🔄</button></div></div>
  <div class="chips"><div class="blk chip f"><span class="H" id="fc">${I('feather',30)} ${k.feathers}</span><small>Feathers</small></div><div class="blk chip r"><span class="H">${I('rbow',30)} ${k.rainbow}</span><small>Rainbow</small></div><div class="blk chip s"><span class="H">${I('fire',30)} ${k.streak}</span><small>Streak</small></div></div>
@@ -785,7 +806,7 @@ function kidView(){
 }
 function kidToday(k){
  const hs=todayHabits(S.user),n=doneCount(S.user),tot=hs.length;
- return `<div class="banner">${I('sun',30)} Today ${n}/${tot}</div>
+ return `${adventBanner()}<div class="banner">${I('sun',30)} Today ${n}/${tot}</div>
  <div class="tip">Tap = feathers · All done = +1 ${RB} · 5 perfect days = <b>+10 BONUS!</b></div>
  ${S.user===captain()?(()=>{const y=youngest();return `<div class="tip" style="background:#ffe7a3">${I('compass',20)} Captain bonus: help ${esc(S.kids[y].name)} finish ALL today = <b>+5 ${F}</b> for you! (${esc(S.kids[y].name)}: ${doneCount(y)}/${todayHabits(y).length})</div>`})():''}
  ${GROUPS.map(g=>{const items=hs.filter(h=>h.g===g.id);if(!items.length)return '';return `<div class="banner" style="background:${g.c}">${I(g.i,30)} ${g.n}</div>
@@ -1010,15 +1031,71 @@ function enterUser(who){if(S.kids[who])return enterKid(who);enterParent(who)}
 function enterParent(who){closeModal();S.user=who;S.tab='today';LS.set('hoo_user',who);render();S._lastPC=checkCount(false);if(!S.seenTut[who])setTimeout(()=>showTut('parent'),200)}
 function closeModal(){$('modal').innerHTML='';S.editing=null;S._setFor=null}
 
+
+/* ---------- 🎄 ADVENT CALENDAR ---------- */
+const DOOR_ORDER=[7,18,2,24,11,5,20,14,1,9,23,16,25,12,3,6,19,10,21,4,15,8,22,13,17];
+const ADV_ICONS=['gift','heart','heartM','heartP','icecream','moon','star','trophy','tree','ticket','noodle','duo','sparkle','live','feather','rbow','crown','cash'];
+function advDay(){const q=new URLSearchParams(location.search).get('advday');if(q&&new URLSearchParams(location.search).has('demo'))return +q;const d=new Date();return d.getMonth()===11?d.getDate():(d.getMonth()===10?0:-1)}
+function adventOn(){const d=advDay();return d>=1&&d<=31}
+function defaultAdvent(){
+ const ps=PARENTS(),A=S.parents.dad?'dad':ps[0],B=S.parents.mum?'mum':(ps[1]||ps[0]),a=S.parents[A].name,b=S.parents[B].name;
+ const L=[['heartP',`Big bear hug from ${a} 🤗`],['feather','+5 feathers! 🪶',5],['heartM',`A kiss from ${b} 😘`],['icecream','You pick tonight\'s dessert 🍨'],['moon','Extra bedtime story 📖'],
+ ['rbow','1 rainbow feather 🌈',0,1],['star',`Pillow fight with ${a}! 🛏️`],['trophy','Family dance party 💃'],['live',`Surprise voice note from ${b} 🎙`],['feather','+10 feathers! 🪶',10],
+ ['noodle','Choose breakfast tomorrow 🥞'],['ticket','You choose the family movie 🎬'],['duo',`Make a secret handshake with ${a} 🤝`],['rbow','2 rainbow feathers 🌈',0,2],['icecream','Hot chocolate treat ☕'],
+ ['moon','Stay up 15 minutes late 🌙'],['gift','Bake cookies together 🍪'],['heart','Group hug with everyone 🤗'],['feather','+10 feathers! 🪶',10],['sparkle','Write a letter to Santa ✉️'],
+ ['tree','Decorate something Christmassy together 🎄'],['heartM',`Kiss + tickle attack from ${b} 😘`],['rbow','3 rainbow feathers 🌈',0,3],['gift','Christmas Eve: open one present early 🎁'],['tree','MERRY CHRISTMAS! 🎄 Big family hug + presents!',20,3]];
+ const days={};L.forEach((x,i)=>days[i+1]={ic:x[0],t:x[1],f:x[2]||0,r:x[3]||0});return{days,opened:{}};
+}
+function ensureAdvent(){if(!S.advent&&adventOn())act(()=>{if(!S.advent)S.advent=defaultAdvent()})}
+function adventBanner(){if(!adventOn()||!S.advent)return '';const t=advDay(),k=S.user,op=(S.advent.opened[k]||{}),ready=[];for(let n=1;n<=Math.min(t,25);n++)if(!op[n])ready.push(n);
+ return `<button class="advbanner ${ready.length?'ready':''}" onclick="S.tab='advent';render()">${I('tree',54)}<div><b>Advent Calendar</b><span>${t<=25?(ready.length?`${ready.length===1?`Door ${ready[0]}`:ready.length+' doors'} ready to open! 🎁`:`See you tomorrow for Door ${t+1}!`):'Merry Christmas! 🎄'}</span></div></button>`}
+function kidAdvent(){
+ const t=advDay(),k=S.user,op=(S.advent&&S.advent.opened[k])||{},left=25-t;
+ if(!S.advent)return `<div class="empty">Loading the calendar… 🎄</div>`;
+ return `<button class="btn grey sm" style="margin-top:6px" onclick="S.tab='today';render()">← Back</button>
+ <div class="advhead"><div class="H">🎄 ADVENT CALENDAR</div><p>${t<25?`${left} sleep${left===1?'':'s'} to Christmas!`:t===25?'IT\'S CHRISTMAS! 🎅':'Merry Christmas! 🎄'}</p></div>
+ <div class="advgrid">${DOOR_ORDER.map(n=>{const isOpen=!!op[n],can=n<=t,d=S.advent.days[n]||{ic:'gift'};
+  return `<button class="door ${n===25?'big':''} ${isOpen?'open':can?'today':'lock'} c${n%4}" onclick="openDoor(${n})">${isOpen?I(d.ic,n===25?52:34):`<span class="dn">${n}</span>${can?'':'<i>🔒</i>'}`}</button>`}).join('')}</div>
+ <div class="tip" style="margin-top:12px">Tap a glowing door to open it. Tap an open door to see your surprise again.</div>`;
+}
+function openDoor(n){
+ const t=advDay(),k=S.user,d=S.advent.days[n];if(!d)return;
+ if(n>t){beep(SND.no);toast(`🤫 No peeking! Door ${n} opens in ${n-t} day${n-t>1?'s':''}`);const b=event&&event.currentTarget;if(b)b.classList.add('shake');return}
+ const already=S.advent.opened[k]&&S.advent.opened[k][n];
+ const reward=[d.f?`+${d.f} ${F}`:'',d.r?`+${d.r} ${RB}`:''].filter(Boolean).join(' ');
+ if(already){celebrate({icon:d.ic,title:`DOOR ${n}`,sub:esc(d.t),btn:'❤️',calm:true});return}
+ act(()=>{S.advent.opened[k]=S.advent.opened[k]||{};if(S.advent.opened[k][n])return;S.advent.opened[k][n]=Date.now();if(d.f)addXP(k,d.f);if(d.r)S.kids[k].rainbow+=d.r;logIt(k,'advent',`opened Door ${n}: ${d.t}`)});
+ celebrate({icon:d.ic,title:n===25?'MERRY CHRISTMAS!':`DOOR ${n}!`,sub:esc(d.t)+(d.f||d.r?'':`<br><small>Show this to ${esc(parentNames())}! 💛</small>`),gain:reward||undefined,btn:'YAY! 🎄'});
+}
+function adventParentCard(){if(!adventOn()||!S.advent)return '';const t=Math.min(advDay(),25),d=S.advent.days[t];if(advDay()>25)return '';
+ return `<div class="blk advpc"><div style="display:flex;gap:10px;align-items:center">${I(d.ic,48)}<div style="flex:1"><b class="H" style="font-size:18px">🎄 Door ${t} today</b><br><span style="font-weight:600">${esc(d.t)}</span></div></div>
+ <div style="margin-top:8px">${KIDS.map(k=>`<span class="tag ${S.advent.opened[k]&&S.advent.opened[k][t]?'ok':''}" style="margin-right:6px">${esc(S.kids[k].name)}: ${S.advent.opened[k]&&S.advent.opened[k][t]?'opened ✓':'not yet'}</span>`).join('')}</div>
+ ${d.f||d.r?'':'<small style="font-weight:600;color:var(--muted)">This one is a gesture, so remember to deliver it! 💛</small>'}</div>`}
+function planAdvent(){
+ if(!S.advent)return `<div class="tip">The advent calendar starts in December. 🎄</div><button class="btn full" onclick="act(()=>{if(!S.advent)S.advent=defaultAdvent()})">SET IT UP NOW</button>`;
+ const t=advDay(),ed=S._advEd;
+ return `<div class="tip" style="box-shadow:none">25 doors, one per day from 1 Dec. Kids can only open today's door (or ones they missed). Gestures (hug, kiss, story) show up for you on the Today tab so you remember to deliver. Feather/rainbow gifts are paid automatically.</div>
+ ${Array.from({length:25},(_,i)=>i+1).map(n=>{const d=S.advent.days[n],opened=KIDS.filter(k=>S.advent.opened[k]&&S.advent.opened[k][n]);
+  if(ed===n)return `<div class="blk" style="padding:12px;margin-bottom:10px;border:3px solid var(--gold)"><b class="H">Door ${n}</b>
+  <input type="text" id="adt" maxlength="60" value="${esc(d.t)}">
+  <div class="icpick">${ADV_ICONS.map(ic=>`<button class="${d.ic===ic?'on':''}" onclick="advSet(${n},'ic','${ic}')">${I(ic,32)}</button>`).join('')}</div>
+  <div class="erow"><b>${F} Feathers</b><div class="stepper"><button onclick="advSet(${n},'f',${Math.max(0,d.f-5)})">−</button><b>${d.f}</b><button onclick="advSet(${n},'f',${d.f+5})">+</button></div></div>
+  <div class="erow"><b>${RB} Rainbow</b><div class="stepper"><button onclick="advSet(${n},'r',${Math.max(0,d.r-1)})">−</button><b>${d.r}</b><button onclick="advSet(${n},'r',${d.r+1})">+</button></div></div>
+  <div style="display:flex;gap:8px"><button class="btn sm grey" onclick="S._advEd=null;render()">Cancel</button><button class="btn sm" style="flex:1" onclick="advSave(${n})">SAVE DOOR ${n}</button></div></div>`;
+  return `<div class="blk mis hrow ${n===t?'advnow':''}" onclick="S._advEd=${n};render()"><div class="em"><span class="dnum">${n}</span></div><div class="tx">${I(d.ic,24)} <b>${esc(d.t)}</b><br>${d.f?`<span class="price">${F} ${d.f}</span> `:''}${d.r?`<span class="price">${RBs} ${d.r}</span> `:''}${opened.length?`<small>✅ ${opened.map(k=>esc(S.kids[k].name)).join(', ')}</small>`:n<=t?'<small>not opened yet</small>':''}</div><div>${I('pencil',26)}</div></div>`}).join('')}`;
+}
+function advSet(n,f,v){const t=$('adt')?$('adt').value:null;act(()=>{const d=S.advent.days[n];if(t!==null)d.t=t;d[f]=v})}
+function advSave(n){const t=$('adt').value.trim();if(!t){$('adt').classList.add('shake');return}act(()=>{S.advent.days[n].t=t});S._advEd=null;toast(`Door ${n} saved 🎄`)}
+
 /* ---------- PARENT ---------- */
 function seenLogKey(){return 'hoo_seenlog_'+S.fid+'_'+S.user}
 function newActs(){const t=+(LS.get(seenLogKey())||0);return (S.log||[]).filter(e=>e.day===todayStr()&&e.ts>t&&S.kids[e.kid]).length}
-const LOGIC={habit:'check',undo:'broom',claim:'board',done:'trophy',shop:'gift',idea:'bulb',revoked:'brush'};
+const LOGIC={advent:'tree',habit:'check',undo:'broom',claim:'board',done:'trophy',shop:'gift',idea:'bulb',revoked:'brush'};
 function pToday(){
  LS.set(seenLogKey(),String(Date.now()));
  const today=(S.log||[]).filter(e=>e.day===todayStr()&&S.kids[e.kid]).slice().reverse();
  return `<div class="banner" style="background:var(--orange)">${I('sun',30)} Today · ${new Date().toLocaleDateString([],{weekday:'long',day:'numeric',month:'short'})}</div>
- <div class="tip" style="box-shadow:none">Kids tick, feathers go in straight away. Spotted one not done properly? Tap <b>✕ Revoke</b> (today only). They'll see a gentle "try again".</div>
+ ${adventParentCard()}<div class="tip" style="box-shadow:none">Kids tick, feathers go in straight away. Spotted one not done properly? Tap <b>✕ Revoke</b> (today only). They'll see a gentle "try again".</div>
  ${KIDS.map(k=>{const K2=S.kids[k],hs=todayHabits(k),dn=doneCount(k);return `<div class="blk" style="padding:12px;margin-bottom:14px;border-left:12px solid ${K2.hex}">
  <div style="display:flex;align-items:center;gap:10px">${AV(k,52)}<div style="flex:1"><span class="H" style="font-size:20px">${esc(K2.name)}</span><br><small style="font-weight:700">${dn}/${hs.length} habits · +${K2.today} ${Fs} today${K2.perfect?' · 🌟 PERFECT':''}</small></div></div>
  <div class="bar" style="margin:8px 0"><i style="width:${Math.round(dn/(hs.length||1)*100)}%"></i></div>
@@ -1076,8 +1153,8 @@ function shirt(k,ok){act(()=>{if(S.shirt[k]!==null)return;S.shirt[k]=!!ok;if(ok)
 /* PLAN */
 function pPlan(){
  const t=S.planTab,tg=(v,lab)=>`<button class="seg big ${t===v?'on':''}" onclick="S.planTab='${v}';render()">${lab}</button>`;
- return `<div class="segs">${tg('habits',I('sun',22)+' Habits')}${tg('board',I('board',22)+' Missions')}${tg('shop',I('gift',22)+' Shop')}</div>
- ${{habits:planHabits,board:planBoard,shop:planShop}[t]()}`;
+ return `<div class="segs">${tg('habits',I('sun',22)+' Habits')}${tg('board',I('board',22)+' Missions')}${tg('shop',I('gift',22)+' Shop')}${adventOn()||S.advent?tg('advent',I('tree',22)+' Advent'):''}</div>
+ ${({habits:planHabits,board:planBoard,shop:planShop,advent:planAdvent}[t]||planHabits)()}`;
 }
 function planHabits(){
  const k=S.kids[S.planKid]?S.planKid:(S.planKid=KIDS[KIDS.length-1]),K2=S.kids[k],list=K2.draft||K2.habits,changed=!!K2.draft;
@@ -1238,7 +1315,7 @@ async function boot(){
  if(fid){try{const d=await DB.get(fid);if(d){S.fid=fid;unpack(d);DB.listen(fid,onRemote);const u=LS.get('hoo_user');if(u&&(S.kids[u]||S.parents[u])){S.user=u;S.tab='today'}}else LS.set('hoo_fid',null)}catch(e){console.error(e);toast('⚠️ Could not load. Check internet')}}
  S.ready=true;render();
  if(S.fid&&S.day!==todayStr())act(()=>{});
- if(S.fid)xmasGift();
+ if(S.fid){xmasGift();ensureAdvent()}
  if(S.user){S._lastPC=checkCount(false);remoteFx()}
  setInterval(()=>{if(S.fid&&S.day!==todayStr()&&!BUSY)act(()=>{})},60000);
 }
